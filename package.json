@@ -16,12 +16,17 @@
   },
   "build": {
     "appId": "local.lirikplayer",
-    "productName": "Lirik Player",
+    "productName": "Accul's Musics",
     "files": [
-      "**/*"
+      "main.js",
+      "preload.js",
+      "index.html",
+      "src/**/*",
+      "assets/**/*"
     ],
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "assets/icon.png"
     }
   }
 }

@@ -248,6 +248,7 @@ async function play(path, opt = {}) {
   queueChanged();
   setMsg('');
   showLyrics('');
+  reportState();
   let info;
   try { info = await api.info(path); }
   catch { if (isCurrent(path)) note('Gagal membaca informasi lagu.'); return; }

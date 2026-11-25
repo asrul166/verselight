@@ -10,6 +10,8 @@ const MIN = [760, 520], MINI = [400, 190];
 
 let win = null, tray = null, quitting = false, closeToTray = false;
 let normal = null; // ukuran sebelum mode mini
+let restored = null; // { asked, got }: di skala layar pecahan, ukuran hasil bisa beda 1-2px
+const near = (a, b) => ['x', 'y', 'width', 'height'].every(k => Math.abs(a[k] - b[k]) <= 2);
 let now = { playing: false, hasTrack: false, title: '', artist: '' };
 
 const command = (name) => win?.webContents.send('command', name);
@@ -59,7 +61,10 @@ async function setCloseToTray(on) {
 function setMini(on) {
   if (!win || on === !!normal) return;
   if (on) {
-    normal = { bounds: win.getNormalBounds(), maximized: win.isMaximized() };
+    let bounds = win.getNormalBounds();
+    // belum diubah pengguna: pakai ukuran yang diminta, supaya tidak membesar tiap bolak-balik
+    if (restored && near(bounds, restored.got)) bounds = restored.asked;
+    normal = { bounds, maximized: win.isMaximized() };
     if (win.isFullScreen()) win.setFullScreen(false);
     if (normal.maximized) win.unmaximize();
     win.setMinimumSize(...MINI);
@@ -72,6 +77,7 @@ function setMini(on) {
     win.setMaximizable(true);
     win.setBounds(normal.bounds);
     win.setMinimumSize(...MIN);
+    restored = { asked: normal.bounds, got: win.getNormalBounds() };
     if (normal.maximized) win.maximize();
     normal = null;
   }

@@ -27,16 +27,19 @@ function syncLyrics() {
   const els = $('#lyrics').children;
   els[activeLn]?.classList.remove('on'); els[a]?.classList.add('on');
   activeLn = a; focusLines(a);
+  $('#miniLyric').textContent = synced[a]?.text || '';
   els[a]?.scrollIntoView({ block: 'center' });
 }
 
 function note(msg) {
+  $('#miniLyric').textContent = '';
   const box = $('#lyrics'); box.innerHTML = ''; box.style.paddingTop = '';
   synced = []; activeLn = -1;
   const p = document.createElement('p'); p.className = 'none'; p.textContent = msg; box.append(p);
 }
 
 function showLyrics(txt) {
+  $('#miniLyric').textContent = '';
   rawLyrics = txt; synced = []; activeLn = -1; $('#shiftBox').style.display = 'none';
   const box = $('#lyrics'); box.innerHTML = ''; box.style.paddingTop = '';
   if (!txt.trim()) { box.innerHTML = '<p class="none">Belum ada lirik untuk lagu ini. Klik “Edit lirik” untuk menambahkan.</p>'; return; }

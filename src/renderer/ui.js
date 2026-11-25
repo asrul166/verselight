@@ -34,8 +34,13 @@ function maybeCrossfade() {
   if (left > fade || left < .5) return;
   advance(1, true, { fade: left });
 }
-player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); });
-player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); });
+/* keadaan untuk tray dan tombol taskbar */
+function reportState() {
+  const t = state.current;
+  api.sendState({ playing: !player.paused, hasTrack: !!t, title: t?.title || '', artist: t?.artist || '' });
+}
+player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); reportState(); });
+player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); reportState(); });
 player.on('ended', () => {
   if (sleep.mode === 'end') return finishSleep();
   if (state.repeat === 'one') { player.currentTime = 0; player.play(); return; }
@@ -69,10 +74,15 @@ function setShuffle(on) { state.shuffle = on; state.bag = []; $('#shuf').setAttr
 $('#shuf').onclick = () => setShuffle(!state.shuffle);
 $('#seek').oninput = e => { e.target.style.setProperty('--p', e.target.value / 10 + '%'); if (player.duration) player.currentTime = e.target.value / 1000 * player.duration; };
 
-function setVolume(v) {
+let mutedFrom = null; // bisu tidak disimpan, supaya aplikasi tidak terbuka dalam keadaan senyap
+function setVolume(v, remember = true) {
   v = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.8));
   player.volume = v; $('#vol').value = v; $('#vol').style.setProperty('--p', v * 100 + '%');
-  store.set('vol', v);
+  if (remember) { mutedFrom = null; store.set('vol', v); }
+}
+function toggleMute() {
+  if (mutedFrom === null) { const v = player.volume; setVolume(0, false); mutedFrom = v; }
+  else { const v = mutedFrom; mutedFrom = null; setVolume(v, false); }
 }
 $('#vol').oninput = e => setVolume(+e.target.value);
 setVolume(+store.get('vol', 0.8));
@@ -94,7 +104,7 @@ function wake() {
   if (fsOn()) idleT = setTimeout(() => document.body.classList.add('idle'), 2800);
 }
 function enterFs() {
-  if (!state.current || fsOn() || editorOpen()) return;
+  if (!state.current || fsOn() || miniOn() || editorOpen()) return;
   document.body.classList.add('fs');
   document.documentElement.requestFullscreen?.().catch(() => {});
   wake(); requestAnimationFrame(centerActive);
@@ -111,12 +121,45 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.addEventListener('mousemove', () => { if (fsOn()) wake(); });
 window.addEventListener('resize', centerActive);
 
+/* ---------- mini player ---------- */
+const miniOn = () => document.body.classList.contains('mini');
+async function setMini(on) {
+  if (on) { exitFs(); toggleAudioPanel(false); toggleQueuePanel(false); closeEditor(); closeMenu(); }
+  document.body.classList.toggle('mini', on);
+  const b = $('#miniBtn'), label = on ? 'Kembali ke jendela penuh' : 'Mini player';
+  b.title = label; b.setAttribute('aria-label', label);
+  await api.setMini(on);
+  requestAnimationFrame(centerActive);
+}
+$('#miniBtn').onclick = () => setMini(!miniOn());
+
 /* ---------- pintasan ---------- */
+const seekBy = sec => { if (state.current) player.currentTime = Math.min(player.duration, Math.max(0, player.currentTime + sec)); };
+const volumeBy = d => setVolume(Math.round((player.volume + d) * 100) / 100);
+
 document.addEventListener('keydown', e => {
-  const tag = e.target.tagName;
-  if (e.key === 'Escape') { exitFs(); toggleAudioPanel(false); toggleQueuePanel(false); }
-  else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !['TEXTAREA', 'INPUT'].includes(tag)) fsOn() ? exitFs() : enterFs();
-  else if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'BUTTON', 'SELECT'].includes(tag)) { e.preventDefault(); togglePlay(); }
+  const tag = e.target.tagName, key = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+  if (e.key === 'Escape') { exitFs(); toggleAudioPanel(false); toggleQueuePanel(false); return; }
+  if ($('#ask').open || !$('#menu').hidden || e.altKey || e.defaultPrevented) return;
+  if (ctrl && key === 'f') {
+    if (!fsOn() && !miniOn()) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+    return;
+  }
+  if (['TEXTAREA', 'INPUT', 'SELECT'].includes(tag)) return;
+  let handled = true;
+  if (ctrl && key === 'arrowright') playNext();
+  else if (ctrl && key === 'arrowleft') playPrev();
+  else if (ctrl) handled = false;
+  else if (key === 'arrowright') seekBy(5);
+  else if (key === 'arrowleft') seekBy(-5);
+  else if (key === 'arrowup') volumeBy(.05);
+  else if (key === 'arrowdown') volumeBy(-.05);
+  else if (key === 'm') toggleMute();
+  else if (key === 'q' && !fsOn() && !miniOn()) toggleQueuePanel();
+  else if (key === 'f') fsOn() ? exitFs() : enterFs();
+  else if (e.code === 'Space' && tag !== 'BUTTON') togglePlay();
+  else handled = false;
+  if (handled) e.preventDefault();
 });
 
 try {
@@ -126,6 +169,7 @@ try {
   ms.setActionHandler('nexttrack', playNext);
   ms.setActionHandler('previoustrack', playPrev);
 } catch {}
+api.onCommand(name => ({ toggle: togglePlay, next: playNext, prev: playPrev })[name]?.());
 
 /* ---------- startup ---------- */
 renderList();

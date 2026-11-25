@@ -77,7 +77,7 @@ function queueRow(path, { onPlay, onRemove, onNext }) {
   const s = document.createElement('small'); s.textContent = t.artist || 'Artis tidak diketahui';
   text.append(b, s); li.append(text);
   const button = (label, title, fn) => {
-    const el = document.createElement('button'); el.className = 'mini'; el.textContent = label; el.title = title; el.setAttribute('aria-label', title);
+    const el = document.createElement('button'); el.className = 'qbtn'; el.textContent = label; el.title = title; el.setAttribute('aria-label', title);
     el.onclick = e => { e.stopPropagation(); fn(); };
     li.append(el);
   };
