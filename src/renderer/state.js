@@ -27,4 +27,8 @@ const state = {
 };
 
 const isCurrent = path => state.current?.path === path;
-const setMsg = m => { $('#prog').textContent = m; };
+let msgTimer;
+const setMsg = m => {
+  clearTimeout(msgTimer); $('#prog').textContent = m;
+  if (m) msgTimer = setTimeout(() => { $('#prog').textContent = ''; }, 8000);
+};

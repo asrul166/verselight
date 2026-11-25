@@ -22,7 +22,8 @@ function showCover(info, t) {
   $('#cover').style.backgroundImage = art ? `url("${art}")` : 'none';
   $('#cover').classList.toggle('noart', !art);
   $('#coverReset').style.display = info.customCover ? '' : 'none';
-  setArt(art); if (art) setSession(t, art);
+  setArt(art); applyAccent(art); if (art) setSession(t, art);
+  $('#fArt').style.backgroundImage = art ? `url("${art}")` : '';
 }
 
 /* ---------- Ganti cover (disimpan sebagai gambar di samping lagu, MP3 tidak disentuh) ---------- */

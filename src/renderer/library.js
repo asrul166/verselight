@@ -243,6 +243,7 @@ async function play(path, opt = {}) {
   $('#title').textContent = t.title; $('#artist').textContent = t.artist || 'Artis tidak diketahui'; rise($('#title').parentElement);
   ['#editBtn', '#onlineBtn', '#fsBtn', '#coverBtn'].forEach(s => { $(s).disabled = false; });
   document.title = t.title + ' · Accul\'s Musics';
+  $('#fTitle').textContent = t.title; $('#fArtist').textContent = t.artist || 'Artis tidak diketahui'; $('#ftrack').disabled = false;
   rows.forEach((li, p) => li.classList.toggle('on', p === path));
   rowOf(path)?.scrollIntoView({ block: 'nearest' });
   queueChanged();

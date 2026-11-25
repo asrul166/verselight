@@ -1,4 +1,4 @@
-Lirik Player (Electron, Windows)
+Accul's Musics (pemutar musik offline dengan lirik, Electron, Windows)
 
 Butuh Node.js (https://nodejs.org, versi LTS).
 
@@ -9,5 +9,54 @@ Jalankan:
 Bikin .exe portable (hasil di folder dist):
   npm run dist
 
-Lirik: file .lrc dengan nama sama dengan lagunya (contoh: "Maroon 5 - Sugar.lrc") di folder yang sama.
-Kalau tidak ada .lrc, dipakai lirik yang tertanam di MP3.
+
+FITUR
+
+Pustaka     Tab Lagu, Album, Artis, Playlist. Pencarian dan favorit.
+            Klik kanan sebuah lagu: putar berikutnya, tambah ke antrean atau playlist.
+Antrean     Panel antrean: seret untuk mengubah urutan (atau Alt+panah atas/bawah),
+            hapus satuan, kosongkan, simpan jadi playlist.
+Audio       Equalizer 10 band, crossfade, kecepatan putar, sleep timer.
+Lirik       Sinkron, editor, cari online (LRCLIB), geser timing, layar penuh.
+Tampilan    Warna aksen mengikuti cover, visualizer, karaoke.
+Windows     Mini player, ikon tray, tombol di thumbnail taskbar, media keys.
+            "Tutup ke tray" diaktifkan lewat klik kanan ikon tray (bawaannya mati).
+
+
+PINTASAN
+
+  Spasi            putar / jeda
+  Kiri / Kanan     mundur / maju 5 detik
+  Atas / Bawah     volume
+  Ctrl+Kiri/Kanan  lagu sebelumnya / berikutnya
+  M                bisu
+  Q                buka / tutup antrean
+  Ctrl+F           cari
+  F                layar penuh
+  Esc              tutup panel / keluar layar penuh
+
+
+LIRIK
+
+File .lrc dengan nama sama dengan lagunya (contoh: "Maroon 5 - Sugar.lrc") di folder
+yang sama. Kalau tidak ada .lrc, dipakai lirik yang tertanam di file lagu.
+
+Karaoke per kata akurat bila .lrc punya waktu per kata:
+  [00:12.00]<00:12.00>Halo <00:12.80>dunia <00:13.50>
+Kebanyakan lirik hanya punya waktu per baris; untuk itu warnanya diperkirakan dari
+panjang kata ("Karaoke perkiraan", bisa dimatikan di panel Audio & tampilan).
+
+
+DATA
+
+Disimpan di %APPDATA%\lirik-player (folder musik, cache pustaka, playlist, thumbnail).
+Favorit, antrean, dan pengaturan disimpan oleh aplikasi di folder yang sama.
+Cover custom disimpan sebagai gambar di samping lagu; file lagunya tidak diubah.
+
+
+SUSUNAN KODE
+
+  main.js, preload.js   titik masuk proses utama dan jembatan ke UI
+  src/main/             pustaka, lirik, cover, playlist, thumbnail, jendela & tray
+  src/renderer/         tampilan dan pemutar
+  assets/               ikon

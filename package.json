@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "local.lirikplayer",
-    "productName": "Accul's Musics",
+    "productName": "Lirik Player",
     "files": [
       "main.js",
       "preload.js",

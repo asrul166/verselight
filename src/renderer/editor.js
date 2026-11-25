@@ -11,7 +11,7 @@ function stamp() {
   const ta = $('#ed'), v = ta.value, pos = ta.selectionStart;
   const s = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0;
   let e = v.indexOf('\n', pos); if (e < 0) e = v.length;
-  const line = v.slice(s, e).replace(/^(\s*\[\d+:\d+(?:\.\d+)?\])+/, '').trimStart();
+  const line = v.slice(s, e).replace(/^(\s*\[\d+:\d+(?:\.\d+)?\])+/, '').replace(/<\d+:\d+(?:\.\d+)?>/g, '').trimStart();
   const t = player.currentTime, m = Math.floor(t / 60), sec = (t - m * 60).toFixed(2).padStart(5, '0');
   const nl = `[${String(m).padStart(2, '0')}:${sec}]${line}`;
   let nv = v.slice(0, s) + nl + v.slice(e);

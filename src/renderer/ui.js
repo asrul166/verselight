@@ -121,6 +121,14 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.addEventListener('mousemove', () => { if (fsOn()) wake(); });
 window.addEventListener('resize', centerActive);
 
+/* klik info lagu di footer: tunjukkan lagunya di daftar */
+$('#ftrack').onclick = () => {
+  if (!state.current) return;
+  state.favOnly && $('#favOnly').click();
+  openView('songs');
+  rowOf(state.current.path)?.scrollIntoView({ block: 'center' });
+};
+
 /* ---------- mini player ---------- */
 const miniOn = () => document.body.classList.contains('mini');
 async function setMini(on) {
