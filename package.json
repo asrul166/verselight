@@ -8,16 +8,20 @@
     "dist": "electron-builder --win portable"
   },
   "dependencies": {
-    "music-metadata": "latest"
+    "music-metadata": "12.3.3"
   },
   "devDependencies": {
-    "electron": "latest",
-    "electron-builder": "latest"
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "local.lirikplayer",
     "productName": "Lirik Player",
-    "files": ["**/*"],
-    "win": { "target": "portable" }
+    "files": [
+      "**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
   }
 }

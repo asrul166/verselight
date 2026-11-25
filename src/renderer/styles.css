@@ -1,0 +1,189 @@
+:root{
+  --bg:#14112a; --text:#f6f2ff; --muted:#b3acd6; --dim:rgba(255,255,255,.34);
+  --line:rgba(255,255,255,.14);
+  --accent:#ffb36b; --accent-ink:#2a1500;
+  --glass:rgba(26,21,54,.42); --glass-line:rgba(255,255,255,.09); --glass-hi:inset 0 1px 0 rgba(255,255,255,.07);
+  --ui:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --lyric:Georgia,"Palatino Linotype",serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 700px at 85% -10%,rgba(94,66,170,.35),transparent 60%),
+    radial-gradient(900px 600px at -10% 110%,rgba(160,90,60,.25),transparent 60%),
+    var(--bg);
+  color:var(--text);font:14px/1.4 var(--ui);
+  display:grid;grid-template-columns:300px 1fr;grid-template-rows:1fr auto;overflow:hidden
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:currentColor;flex:none}
+svg.s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+.hint{color:var(--muted);font-size:12px}
+.grow{flex:1}
+
+/* ---------- latar ambient dari cover (hanya transform yang beranimasi, ringan) ---------- */
+.bg{position:fixed;inset:-15%;z-index:0;pointer-events:none;background:center/cover no-repeat;
+  filter:blur(70px) saturate(1.5);opacity:0;transition:opacity 1.4s ease;will-change:transform,opacity}
+.bg.on{opacity:.8}
+#bgA{animation:driftA 46s ease-in-out infinite alternate}
+#bgB{animation:driftB 52s ease-in-out infinite alternate}
+body:not(.playing) .bg{animation-play-state:paused}
+@keyframes driftA{from{transform:translate3d(-4%,-3%,0) scale(1.1) rotate(0)}to{transform:translate3d(4%,3%,0) scale(1.3) rotate(8deg)}}
+@keyframes driftB{from{transform:translate3d(4%,-4%,0) scale(1.3) rotate(-6deg)}to{transform:translate3d(-4%,4%,0) scale(1.1) rotate(4deg)}}
+#scrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,11,32,.3),rgba(14,11,32,.62));transition:opacity .6s}
+aside,main,footer{position:relative;z-index:1}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:rgba(255,255,255,.06);transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28)}
+.btn:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.04);border-color:var(--line)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.main:hover{filter:brightness(1.08)}
+.btn .s{width:15px;height:15px}
+#fsBtn{padding:6px 9px}
+#fsBtn .s{width:16px;height:16px}
+
+/* ---------- sidebar (glass) ---------- */
+aside{grid-row:1/3;display:flex;flex-direction:column;min-height:0;
+  background:var(--glass);backdrop-filter:blur(32px) saturate(1.6);-webkit-backdrop-filter:blur(32px) saturate(1.6);
+  border-right:1px solid var(--glass-line)}
+.side-top{padding:18px 14px 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--glass-line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between}
+.brand b{font:italic 600 20px var(--lyric)}
+.row{display:flex;gap:8px;align-items:center}
+#folder{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prog:empty{display:none}
+#q{flex:1;min-width:0;padding:8px 12px;background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);border-radius:10px;font:inherit}
+#q::placeholder{color:var(--muted)}
+#list{list-style:none;padding:6px 8px;overflow-y:auto;flex:1}
+#list li{position:relative;padding:9px 64px 9px 12px;cursor:pointer;border-radius:10px;transition:background .2s}
+#list li:hover{background:rgba(255,255,255,.07)}
+#list li.on{background:rgba(255,255,255,.13)}
+#list li.on b{color:var(--accent)}
+#list b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.empty{padding:24px 14px;color:var(--muted);cursor:default!important}
+.rowbtn{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:none;color:var(--muted)}
+.rowbtn:hover{background:var(--line);color:var(--text)}
+.fav{right:34px}.qb{right:6px}
+#list li:hover .rowbtn,#list li:focus-within .rowbtn,.rowbtn.on{display:block}
+.fav.on{color:var(--accent)}
+
+/* ---------- main ---------- */
+main{overflow:hidden;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:40px;padding:22px 40px 8px;min-height:0}
+.now{display:flex;flex-direction:column;gap:18px;align-self:center}
+#cover{width:100%;aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.06) center/cover;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);transform:scale(.92);transition:transform .6s var(--ease)}
+body.playing #cover{transform:scale(1)}
+#cover.noart{background:linear-gradient(135deg,#3d3280,#201a44);display:grid;place-items:center}
+#cover.noart::after{content:"♪";font-size:64px;color:rgba(255,255,255,.25)}
+#title{font:700 22px/1.25 var(--ui);letter-spacing:-.01em}
+#artist{color:var(--muted);margin-top:2px}
+
+.lyrics-wrap{display:flex;flex-direction:column;min-height:0}
+.lyrics-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.seg{align-items:center;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}
+.seg span{padding:0 10px;color:var(--muted);font-size:12px}
+.seg button{padding:6px 10px;font-size:13px;border-left:1px solid var(--line)}
+.seg button:hover{background:var(--line)}
+
+#lyrics{flex:1;overflow-y:auto;padding:30vh 8px 30vh 0;font:700 clamp(24px,2.4vw,34px)/1.28 var(--ui);letter-spacing:-.01em;
+  scroll-behavior:smooth;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);--bl:.45px}
+#lyrics::-webkit-scrollbar{display:none}
+#lyrics .ln{color:var(--dim);padding:8px 0;cursor:pointer;transform-origin:left center;transform:scale(.86);
+  filter:blur(calc(var(--d,0)*var(--bl)));
+  transition:color .45s,transform .5s var(--ease),filter .5s}
+#lyrics .ln:hover{color:rgba(255,255,255,.72);filter:none}
+#lyrics .ln.on{color:#fff;transform:scale(1);filter:none}
+#lyrics .plain{white-space:pre-wrap;color:rgba(255,255,255,.9);font-weight:500;font-size:clamp(18px,1.6vw,22px);line-height:1.7}
+#lyrics .none{color:var(--muted);font:400 14px var(--ui);padding:0;letter-spacing:0}
+#lyrics.hide{display:none}
+#edit{display:none;flex-direction:column;gap:10px;flex:1;min-height:0;padding-bottom:16px}
+#edit.show{display:flex}
+#ed{flex:1;resize:none;background:rgba(20,16,44,.7);backdrop-filter:blur(20px);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.7 Consolas,monospace}
+.grp{display:flex;gap:8px}
+
+/* ---------- footer: bar kaca mengambang ---------- */
+footer{grid-column:2;margin:0 28px 20px;padding:10px 22px;border-radius:20px;
+  background:var(--glass);backdrop-filter:blur(32px) saturate(1.6);-webkit-backdrop-filter:blur(32px) saturate(1.6);
+  border:1px solid var(--glass-line);box-shadow:0 12px 40px rgba(0,0,0,.35),var(--glass-hi);
+  display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.ctl{display:flex;align-items:center;gap:4px}
+.ctl button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s}
+.ctl button:hover{color:var(--text);background:var(--line)}
+.ctl button[aria-pressed=true]{color:var(--accent)}
+#pp{width:44px;height:44px;background:var(--accent);color:var(--accent-ink);margin:0 4px;box-shadow:0 6px 18px rgba(255,179,107,.35)}
+#pp:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(1.08)}
+#pp svg{width:22px;height:22px}
+#qbtn{width:auto;border-radius:6px;font-size:12px;padding:0 10px}
+.seek{display:flex;align-items:center;gap:12px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+#seek{flex:1}
+.vol{display:flex;align-items:center;gap:8px;color:var(--muted)}
+#vol{width:90px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#fff;border:0;transform:scale(0);transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1)}
+
+/* ---------- mode layar penuh: hanya cover, detail lagu, lirik, dan tombol keluar ---------- */
+#fsExit{display:none;position:fixed;top:22px;right:26px;z-index:20;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:600;transition:opacity .4s,background .2s}
+#fsExit:hover{background:rgba(255,255,255,.22)}
+body.fs #fsExit{display:inline-flex}
+body.fs.idle #fsExit{opacity:0;pointer-events:none}
+body.fs.idle,body.fs.idle *{cursor:none!important}
+
+body.fs{grid-template-columns:1fr;grid-template-rows:1fr}
+body.fs aside,body.fs footer,body.fs .lyrics-bar{display:none}
+body.fs #scrim{opacity:.7}
+body.fs .bg.on{opacity:.95}
+body.fs main{grid-column:1;grid-row:1;grid-template-columns:minmax(280px,32vw) 1fr;gap:5vw;padding:0 6vw}
+body.fs .now{display:flex;gap:26px}
+body.fs #cover{width:min(100%,62vh);border-radius:18px}
+body.fs #title{font-size:clamp(26px,2.4vw,40px)}
+body.fs #artist{font-size:clamp(16px,1.5vw,22px)}
+body.fs #lyrics{padding:36vh 0;font-size:clamp(26px,2.9vw,46px);--bl:1px}
+body.fs #lyrics .plain{font-size:clamp(20px,1.8vw,28px)}
+body.fs main>*{animation:fsIn .7s var(--ease) both}
+@keyframes fsIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+@media (max-width:900px){main{grid-template-columns:1fr}.now{display:none}}
+@media (prefers-reduced-motion:reduce){#lyrics{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* ---------- ganti cover ---------- */
+.coverwrap{position:relative}
+.coverbtns{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;opacity:0;transition:opacity .2s}
+.coverwrap:hover .coverbtns,.coverwrap:focus-within .coverbtns{opacity:1}
+.coverbtns .btn{background:rgba(14,11,32,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:12px;padding:5px 10px}
+body.fs .coverbtns{display:none}
+
+/* ---------- baris aktif: geser sedikit ke kanan ---------- */
+#lyrics .ln{max-width:calc(100% - .6em)} /* sisakan ruang untuk geseran supaya tidak terpotong */
+#lyrics .ln.on{transform:translateX(.6em) scale(1);filter:none}
+/* ---------- UI lebih lembut: panel mengambang, sudut bulat, gerak halus ---------- */
+aside{margin:16px 0 20px 16px;border:1px solid var(--glass-line);border-radius:24px;overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,.35),var(--glass-hi)}
+.side-top{border-bottom-color:rgba(255,255,255,.06)}
+.btn{border-radius:999px;padding:6px 14px}
+.btn:active,.ctl button:active{transform:scale(.94)}
+.seg{border-radius:999px}
+.seg button{padding:6px 12px}
+#q{border-radius:999px;padding:8px 14px}
+#list li{border-radius:14px;transition:background .2s,transform .25s var(--ease)}
+#list li:hover{transform:translateX(3px)}
+#list li.on::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:3px;border-radius:3px;background:var(--accent)}
+main{padding:26px 44px 8px;gap:48px}
+#cover{border-radius:22px}
+body.playing #cover{box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#title{font-size:26px}
+.rise{animation:rise .55s var(--ease) both}
+.fadein{animation:fadein .6s ease both}
+.pop{animation:pop .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}

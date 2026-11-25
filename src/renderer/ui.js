@@ -1,0 +1,111 @@
+/* Kontrol pemutar, layar penuh, pintasan, media keys, dan startup */
+const ICON_PLAY = '<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg class="i" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let lastSave = 0;
+
+/* ---------- posisi terakhir ---------- */
+function saveState(pos) {
+  lastSave = Date.now(); if (!state.current) return;
+  store.set('last', JSON.stringify({ path: state.current.path, pos: pos ?? player.currentTime }));
+}
+window.addEventListener('beforeunload', () => saveState());
+function resume() {
+  const s = store.json('last', null);
+  if (s && state.byPath.has(s.path)) play(s.path, { auto: false, pos: s.pos, noHist: true });
+}
+
+/* ---------- event pemutar ---------- */
+player.on('timeupdate', () => {
+  if (state.current && Date.now() - lastSave > 5000) saveState();
+  const d = player.duration;
+  $('#cur').textContent = fmt(player.currentTime); $('#dur').textContent = fmt(d);
+  if (d && document.activeElement !== $('#seek')) { const v = player.currentTime / d * 1000; $('#seek').value = v; $('#seek').style.setProperty('--p', v / 10 + '%'); }
+  syncLyrics();
+});
+player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); });
+player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); });
+player.on('ended', () => {
+  if (state.repeat === 'one') { player.currentTime = 0; player.play(); return; }
+  const p = nextPath(1, true); if (p) play(p);
+});
+player.on('error', () => { if (state.current) $('#artist').textContent = 'File tidak bisa diputar'; });
+
+/* ---------- tombol ---------- */
+function togglePlay() {
+  if (state.current) return player.toggle();
+  if (state.tracks.length) play(state.tracks[0].path);
+}
+function playNext() { const p = nextPath(1); if (p) play(p); }
+function playPrev() {
+  if (!state.current) return;
+  if (player.currentTime > 3) { player.currentTime = 0; return; }
+  if (state.hist.length) return play(state.hist.pop(), { noHist: true });
+  const p = nextPath(-1); if (p) play(p);
+}
+$('#pp').onclick = togglePlay;
+$('#next').onclick = playNext;
+$('#prev').onclick = playPrev;
+$('#shuf').onclick = e => { state.shuffle = !state.shuffle; state.bag = []; e.currentTarget.setAttribute('aria-pressed', state.shuffle); };
+$('#seek').oninput = e => { e.target.style.setProperty('--p', e.target.value / 10 + '%'); if (player.duration) player.currentTime = e.target.value / 1000 * player.duration; };
+
+function setVolume(v) {
+  v = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.8));
+  player.volume = v; $('#vol').value = v; $('#vol').style.setProperty('--p', v * 100 + '%');
+  store.set('vol', v);
+}
+$('#vol').oninput = e => setVolume(+e.target.value);
+setVolume(+store.get('vol', 0.8));
+
+function updRep() {
+  const b = $('#rep'), loop = '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>';
+  b.innerHTML = `<svg class="s" viewBox="0 0 24 24">${loop}${state.repeat === 'one' ? '<path d="M11 10h1v4"/>' : ''}</svg>`;
+  b.setAttribute('aria-pressed', state.repeat !== 'off');
+  b.title = { off: 'Ulangi: mati', all: 'Ulangi semua lagu', one: 'Ulangi satu lagu' }[state.repeat];
+}
+$('#rep').onclick = () => { state.repeat = { all: 'one', one: 'off', off: 'all' }[state.repeat] || 'all'; store.set('repeat', state.repeat); updRep(); };
+updRep();
+
+/* ---------- Layar penuh lirik ---------- */
+const fsOn = () => document.body.classList.contains('fs');
+let idleT;
+function wake() {
+  document.body.classList.remove('idle'); clearTimeout(idleT);
+  if (fsOn()) idleT = setTimeout(() => document.body.classList.add('idle'), 2800);
+}
+function enterFs() {
+  if (!state.current || fsOn() || editorOpen()) return;
+  document.body.classList.add('fs');
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  wake(); requestAnimationFrame(centerActive);
+}
+function exitFs() {
+  if (!fsOn()) return;
+  document.body.classList.remove('fs', 'idle'); clearTimeout(idleT);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  requestAnimationFrame(centerActive);
+}
+$('#fsBtn').onclick = enterFs;
+$('#fsExit').onclick = exitFs;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) exitFs(); }); // Esc dari Chromium
+document.addEventListener('mousemove', () => { if (fsOn()) wake(); });
+window.addEventListener('resize', centerActive);
+
+/* ---------- pintasan ---------- */
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (e.key === 'Escape') exitFs();
+  else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !['TEXTAREA', 'INPUT'].includes(tag)) fsOn() ? exitFs() : enterFs();
+  else if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'BUTTON'].includes(tag)) { e.preventDefault(); togglePlay(); }
+});
+
+try {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler('play', () => player.play());
+  ms.setActionHandler('pause', () => player.pause());
+  ms.setActionHandler('nexttrack', playNext);
+  ms.setActionHandler('previoustrack', playPrev);
+} catch {}
+
+/* ---------- startup ---------- */
+renderList();
+api.init().then(d => { load(d); resume(); }).catch(() => setMsg('Gagal membaca folder musik.'));
