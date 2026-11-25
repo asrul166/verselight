@@ -21,10 +21,22 @@ player.on('timeupdate', () => {
   $('#cur').textContent = fmt(player.currentTime); $('#dur').textContent = fmt(d);
   if (d && document.activeElement !== $('#seek')) { const v = player.currentTime / d * 1000; $('#seek').value = v; $('#seek').style.setProperty('--p', v / 10 + '%'); }
   syncLyrics();
+  maybeCrossfade();
 });
+
+/* mulai lagu berikutnya sebelum yang sekarang habis */
+function maybeCrossfade() {
+  const fade = audioCfg.crossfade, d = player.duration;
+  if (!fade || player.paused || player.fading || d < fade * 2) return;
+  if (state.repeat === 'one' || sleep.mode === 'end') return;
+  const left = (d - player.currentTime) / player.rate;
+  if (left > fade || left < .5) return;
+  const p = nextPath(1, true); if (p) play(p, { fade: left });
+}
 player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); });
 player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); });
 player.on('ended', () => {
+  if (sleep.mode === 'end') return finishSleep();
   if (state.repeat === 'one') { player.currentTime = 0; player.play(); return; }
   const p = nextPath(1, true); if (p) play(p);
 });
@@ -93,9 +105,9 @@ window.addEventListener('resize', centerActive);
 /* ---------- pintasan ---------- */
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
-  if (e.key === 'Escape') exitFs();
+  if (e.key === 'Escape') { exitFs(); toggleAudioPanel(false); }
   else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !['TEXTAREA', 'INPUT'].includes(tag)) fsOn() ? exitFs() : enterFs();
-  else if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'BUTTON'].includes(tag)) { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'BUTTON', 'SELECT'].includes(tag)) { e.preventDefault(); togglePlay(); }
 });
 
 try {

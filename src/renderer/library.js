@@ -72,7 +72,7 @@ async function play(path, opt = {}) {
   if (prev && prev.path !== path && !opt.noHist) { state.hist.push(prev.path); if (state.hist.length > 100) state.hist.shift(); }
   state.current = t;
   closeEditor();
-  player.load(t.url, { pos: opt.pos, autoplay: opt.auto !== false });
+  player.load(t.url, { pos: opt.pos, autoplay: opt.auto !== false, fade: opt.fade });
   saveState(opt.pos || 0); setSession(t, null);
   $('#title').textContent = t.title; $('#artist').textContent = t.artist || 'Artis tidak diketahui'; rise($('#title').parentElement);
   ['#editBtn', '#onlineBtn', '#fsBtn', '#coverBtn'].forEach(s => { $(s).disabled = false; });
