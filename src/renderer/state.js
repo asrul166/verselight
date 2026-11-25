@@ -17,7 +17,10 @@ const state = {
   shuffle: false,
   repeat: store.get('repeat', 'all'),
   hist: [],             // path
-  queue: [],            // path
+  queue: store.json('queue', []),      // path, antrean buatan pengguna
+  context: store.json('context', null), // daftar asal lagu; null = seluruh pustaka
+  anchor: store.get('anchor', ''),      // posisi terakhir di konteks
+  view: { tab: 'songs', key: null },
   bag: [],              // path, sisa urutan acak
   favs: new Set(store.json('favs', [])),
   favOnly: false

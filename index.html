@@ -9,14 +9,16 @@
 <body>
 <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div id="scrim"></div>
 
-<aside>
+<aside id="side">
   <div class="side-top">
     <div class="brand"><b>Accul's Musics</b><span id="count" class="hint"></span></div>
     <div class="row"><button class="btn" id="pick" title="Pilih folder musik"><svg class="s" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Folder</button><button class="btn" id="fetchAll" title="Ambil lirik untuk lagu yang belum punya"><svg class="s" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Ambil lirik</button><button class="btn" id="rescan" title="Pindai ulang folder" aria-label="Pindai ulang folder"><svg class="s" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button><button class="btn" id="cancelFetch" style="display:none">Batal</button></div>
     <div id="folder"></div>
     <div id="prog" class="hint" role="status"></div>
-    <div class="row"><input id="q" placeholder="Cari judul atau artis" aria-label="Cari lagu"><button class="btn" id="favOnly" aria-pressed="false" title="Hanya favorit" aria-label="Hanya favorit">♥</button></div>
+    <div id="tabs" role="tablist"><button role="tab" data-tab="songs">Lagu</button><button role="tab" data-tab="albums">Album</button><button role="tab" data-tab="artists">Artis</button><button role="tab" data-tab="playlists">Playlist</button></div>
+    <div class="row"><input id="q" placeholder="Cari judul atau artis" aria-label="Cari"><button class="btn" id="favOnly" aria-pressed="false" title="Hanya favorit" aria-label="Hanya favorit">♥</button></div>
   </div>
+  <div id="viewHead"></div>
   <ul id="list"></ul>
 </aside>
 
@@ -55,10 +57,9 @@
     <button id="next" aria-label="Berikutnya"><svg class="i" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg></button>
     <button id="shuf" aria-label="Acak" aria-pressed="false" title="Acak"><svg class="s" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
     <button id="rep" aria-label="Ulangi" aria-pressed="false"><svg class="s" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
-    <button id="qbtn" style="display:none" title="Kosongkan antrean"></button>
   </div>
   <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu"><span id="dur">0:00</span></div>
-  <div class="vol"><button class="btn icon" id="audioBtn" aria-expanded="false" title="Equalizer &amp; audio" aria-label="Equalizer dan audio"><svg class="s" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><svg class="s" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
+  <div class="vol"><button class="btn icon badge" id="queueBtn" aria-expanded="false" title="Antrean" aria-label="Antrean"><svg class="s" viewBox="0 0 24 24"><path d="M3 6h13M3 12h13M3 18h8"/><path d="M18 15v6l4-3z"/></svg><i id="queueCount"></i></button><button class="btn icon" id="audioBtn" aria-expanded="false" title="Equalizer &amp; audio" aria-label="Equalizer dan audio"><svg class="s" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><svg class="s" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
 </footer>
 
 <section class="panel" id="audioPanel" aria-label="Pengaturan audio" hidden>
@@ -71,16 +72,34 @@
   <div class="hint" id="sleepLeft" role="status"></div>
 </section>
 
+<section class="panel" id="queuePanel" aria-label="Antrean" hidden>
+  <header><b>Antrean</b><span class="grow"></span><button class="btn icon" id="queueClose" aria-label="Tutup">✕</button></header>
+  <h4>Sedang diputar</h4><ul class="qlist now-row" id="qNow"></ul>
+  <div class="row"><h4 class="grow">Antrean</h4><button class="btn" id="qSave">Simpan jadi playlist</button><button class="btn" id="qClear">Kosongkan</button></div>
+  <div class="hint" id="qEmpty">Belum ada. Klik ＋ atau klik kanan sebuah lagu. Seret untuk mengubah urutan.</div>
+  <ul class="qlist" id="qUser"></ul>
+  <h4>Berikutnya</h4><ul class="qlist" id="qNext"></ul>
+</section>
+
+<div id="menu" role="menu" hidden></div>
+<dialog id="ask"><form method="dialog">
+  <label for="askInput" id="askTitle"></label><input id="askInput" maxlength="80" autocomplete="off" required>
+  <div class="row"><span class="grow"></span><button type="button" class="btn" id="askCancel">Batal</button><button class="btn main" value="ok">Simpan</button></div>
+</form></dialog>
+
 <button id="fsExit" aria-label="Keluar dari layar penuh"><svg class="s" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Keluar</button>
 <audio id="audio"></audio>
 <audio id="audioB"></audio>
 
 <script src="src/renderer/state.js"></script>
 <script src="src/renderer/player.js"></script>
+<script src="src/renderer/menu.js"></script>
 <script src="src/renderer/covers.js"></script>
 <script src="src/renderer/lyrics.js"></script>
 <script src="src/renderer/editor.js"></script>
 <script src="src/renderer/library.js"></script>
+<script src="src/renderer/queue.js"></script>
+<script src="src/renderer/playlists.js"></script>
 <script src="src/renderer/audio-panel.js"></script>
 <script src="src/renderer/ui.js"></script>
 </body>

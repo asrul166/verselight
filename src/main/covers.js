@@ -29,4 +29,4 @@ function register(ipcMain) {
   ipcMain.handle('reset-cover', async (_, files) => { for (const f of files) await clearCovers(f); });
 }
 
-module.exports = { register, findCover };
+module.exports = { register, findCover, IMG };

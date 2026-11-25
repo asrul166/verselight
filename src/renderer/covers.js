@@ -31,6 +31,8 @@ const albumMates = t => t.album ? state.tracks.filter(x => x.path !== t.path && 
 async function refreshCover(t) {
   const info = await api.info(t.path);
   if (isCurrent(t.path)) showCover(info, t);
+  thumbs.clear();
+  if (state.view.tab === 'albums') renderList();
 }
 
 $('#coverBtn').onclick = async () => {

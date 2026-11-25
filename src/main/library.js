@@ -9,7 +9,7 @@ const { findCover } = require('./covers');
 const { readJson, writeJson, userFile } = require('./jsonfile');
 
 const EXT = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.opus', '.wav']);
-const CACHE_VERSION = 1; // naikkan kalau isi cache berubah bentuk
+const CACHE_VERSION = 2; // naikkan kalau isi cache berubah bentuk
 const cfgPath = () => userFile('config.json');
 const cachePath = () => userFile('library.json');
 const loadCfg = () => readJson(cfgPath(), {});
@@ -54,16 +54,19 @@ async function scan(dir, cached = []) {
     const hasLrc = lrc.has(lrcPathOf(f).toLowerCase()); // selalu dicek ulang, tidak ikut mtime lagu
     const old = known.get(f);
     if (old && old.mtime === st.mtimeMs && old.size === st.size) return { ...old, hasLrc };
-    let title, artist, album;
+    let title, artist, album, track, disc;
     try {
       const m = await parseFile(f, { skipCovers: true, duration: false });
       title = m.common.title; artist = m.common.artist; album = m.common.album;
+      track = m.common.track?.no; disc = m.common.disk?.no;
     } catch {}
     return {
       path: f,
       title: title || path.basename(f, path.extname(f)),
       artist: artist || '',
       album: album || '',
+      track: track || 0,
+      disc: disc || 0,
       hasLrc,
       mtime: st.mtimeMs,
       size: st.size

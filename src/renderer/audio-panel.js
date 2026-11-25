@@ -91,6 +91,7 @@ $('#sleep').onchange = e => setSleep(e.target.value);
 function toggleAudioPanel(show = $('#audioPanel').hidden) {
   $('#audioPanel').hidden = !show;
   $('#audioBtn').setAttribute('aria-expanded', show);
+  if (show) toggleQueuePanel(false);
 }
 $('#audioBtn').onclick = () => toggleAudioPanel();
 $('#audioClose').onclick = () => toggleAudioPanel(false);

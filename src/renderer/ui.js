@@ -11,7 +11,8 @@ function saveState(pos) {
 window.addEventListener('beforeunload', () => saveState());
 function resume() {
   const s = store.json('last', null);
-  if (s && state.byPath.has(s.path)) play(s.path, { auto: false, pos: s.pos, noHist: true });
+  // queued: lagu terakhir berasal dari antrean, posisi di konteks tidak boleh bergeser
+  if (s && state.byPath.has(s.path)) play(s.path, { auto: false, pos: s.pos, noHist: true, queued: !!state.anchor && state.anchor !== s.path });
 }
 
 /* ---------- event pemutar ---------- */
@@ -31,33 +32,41 @@ function maybeCrossfade() {
   if (state.repeat === 'one' || sleep.mode === 'end') return;
   const left = (d - player.currentTime) / player.rate;
   if (left > fade || left < .5) return;
-  const p = nextPath(1, true); if (p) play(p, { fade: left });
+  advance(1, true, { fade: left });
 }
 player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); });
 player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); });
 player.on('ended', () => {
   if (sleep.mode === 'end') return finishSleep();
   if (state.repeat === 'one') { player.currentTime = 0; player.play(); return; }
-  const p = nextPath(1, true); if (p) play(p);
+  advance(1, true);
 });
 player.on('error', () => { if (state.current) $('#artist').textContent = 'File tidak bisa diputar'; });
 
 /* ---------- tombol ---------- */
 function togglePlay() {
   if (state.current) return player.toggle();
-  if (state.tracks.length) play(state.tracks[0].path);
+  if (state.tracks.length) play(contextList()[0]);
 }
-function playNext() { const p = nextPath(1); if (p) play(p); }
+function advance(dir, auto, opt = {}) {
+  const n = upNext(dir, auto);
+  if (n) play(n.path, { ...opt, queued: n.queued });
+}
+function playNext() { advance(1); }
 function playPrev() {
   if (!state.current) return;
   if (player.currentTime > 3) { player.currentTime = 0; return; }
-  if (state.hist.length) return play(state.hist.pop(), { noHist: true });
-  const p = nextPath(-1); if (p) play(p);
+  if (state.hist.length) {
+    const p = state.hist.pop();
+    return play(p, { noHist: true, queued: !contextList().includes(p) });
+  }
+  advance(-1);
 }
 $('#pp').onclick = togglePlay;
 $('#next').onclick = playNext;
 $('#prev').onclick = playPrev;
-$('#shuf').onclick = e => { state.shuffle = !state.shuffle; state.bag = []; e.currentTarget.setAttribute('aria-pressed', state.shuffle); };
+function setShuffle(on) { state.shuffle = on; state.bag = []; $('#shuf').setAttribute('aria-pressed', on); renderQueue(); }
+$('#shuf').onclick = () => setShuffle(!state.shuffle);
 $('#seek').oninput = e => { e.target.style.setProperty('--p', e.target.value / 10 + '%'); if (player.duration) player.currentTime = e.target.value / 1000 * player.duration; };
 
 function setVolume(v) {
@@ -74,7 +83,7 @@ function updRep() {
   b.setAttribute('aria-pressed', state.repeat !== 'off');
   b.title = { off: 'Ulangi: mati', all: 'Ulangi semua lagu', one: 'Ulangi satu lagu' }[state.repeat];
 }
-$('#rep').onclick = () => { state.repeat = { all: 'one', one: 'off', off: 'all' }[state.repeat] || 'all'; store.set('repeat', state.repeat); updRep(); };
+$('#rep').onclick = () => { state.repeat = { all: 'one', one: 'off', off: 'all' }[state.repeat] || 'all'; store.set('repeat', state.repeat); updRep(); renderQueue(); };
 updRep();
 
 /* ---------- Layar penuh lirik ---------- */
@@ -105,7 +114,7 @@ window.addEventListener('resize', centerActive);
 /* ---------- pintasan ---------- */
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
-  if (e.key === 'Escape') { exitFs(); toggleAudioPanel(false); }
+  if (e.key === 'Escape') { exitFs(); toggleAudioPanel(false); toggleQueuePanel(false); }
   else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !['TEXTAREA', 'INPUT'].includes(tag)) fsOn() ? exitFs() : enterFs();
   else if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'BUTTON', 'SELECT'].includes(tag)) { e.preventDefault(); togglePlay(); }
 });
@@ -120,4 +129,5 @@ try {
 
 /* ---------- startup ---------- */
 renderList();
+loadPlaylists();
 api.init().then(d => { load(d); resume(); }).catch(() => setMsg('Gagal membaca folder musik.'));

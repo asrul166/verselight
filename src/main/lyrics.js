@@ -1,8 +1,8 @@
 /* Lirik: pencarian di LRCLIB dan penyimpanan .lrc */
-const fs = require('fs/promises');
 const path = require('path');
 const { metadata } = require('./metadata');
 const { lrcPathOf, exists } = require('./paths');
+const { writeLrc } = require('./lrcfile');
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -28,7 +28,7 @@ async function fetchOne(file) {
       if (list.length) {
         const best = list[0];
         const text = best.syncedLyrics || best.plainLyrics;
-        await fs.writeFile(lrcPathOf(file), text, 'utf8');
+        await writeLrc(lrcPathOf(file), text);
         return { status: best.syncedLyrics ? 'ok' : 'plain', text };
       }
     }
@@ -57,7 +57,7 @@ function register(ipcMain) {
     }
     return { found, missing, error, cancelled: cancelFlag };
   });
-  ipcMain.handle('save-lrc', (_, file, text) => fs.writeFile(lrcPathOf(file), text, 'utf8'));
+  ipcMain.handle('save-lrc', (_, file, text) => writeLrc(lrcPathOf(file), text));
 }
 
 module.exports = { register };
