@@ -50,12 +50,21 @@ function setTracks(tracks) {
 
 function load(data) {
   if (!data) return;
+  state.folder = data.folder;
   $('#folder').textContent = data.folder; $('#folder').title = data.folder;
   setTracks(data.tracks);
 }
 $('#pick').onclick = async () => {
   try { load(await api.pick()); } catch { setMsg('Gagal membaca folder.'); }
 };
+
+$('#rescan').onclick = async () => {
+  const b = $('#rescan'); b.disabled = true; setMsg('Memindai ulang…');
+  try { load(await api.rescan()); setMsg(''); } catch { setMsg('Gagal memindai folder.'); }
+  b.disabled = false;
+};
+// hasil pemeriksaan latar belakang; abaikan kalau folder sudah diganti
+api.onLibrary(data => { if (data.folder === state.folder) load(data); });
 
 async function play(path, opt = {}) {
   const t = state.byPath.get(path); if (!t) return;

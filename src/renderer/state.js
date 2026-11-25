@@ -10,6 +10,7 @@ const store = {
 };
 
 const state = {
+  folder: null,
   tracks: [],
   byPath: new Map(),
   current: null,        // objek lagu yang sedang dipilih

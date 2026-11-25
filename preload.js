@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   init: () => ipcRenderer.invoke('init'),
   pick: () => ipcRenderer.invoke('pick'),
+  rescan: () => ipcRenderer.invoke('rescan'),
+  onLibrary: (cb) => ipcRenderer.on('library-updated', (_, d) => cb(d)),
   info: (p) => ipcRenderer.invoke('info', p),
   saveLrc: (p, t) => ipcRenderer.invoke('save-lrc', p, t),
   fetchLrc: (p) => ipcRenderer.invoke('fetch-lrc', p),
