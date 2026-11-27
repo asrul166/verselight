@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "local.lirikplayer",
-    "productName": "Lirik Player",
+    "productName": "Verselight",
     "files": [
       "main.js",
       "preload.js",

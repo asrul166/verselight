@@ -154,7 +154,7 @@ body.fs #scrim{opacity:.7}
 body.fs .bg.on{opacity:.95}
 body.fs main{grid-column:1;grid-row:1;grid-template-columns:minmax(280px,32vw) 1fr;gap:5vw;padding:0 6vw}
 body.fs .now{display:flex;gap:26px}
-body.fs #cover{width:min(100%,62vh);border-radius:18px}
+body.fs #cover{width:min(100%,62vh);max-height:none;border-radius:18px} /* tanpa batas 42vh supaya tetap persegi */
 body.fs #title{font-size:clamp(26px,2.4vw,40px)}
 body.fs #artist{font-size:clamp(16px,1.5vw,22px)}
 body.fs #lyrics{padding:36vh 0;font-size:clamp(26px,2.9vw,46px);--bl:1px}
@@ -200,7 +200,7 @@ body.playing #cover{box-shadow:0 30px 80px rgba(0,0,0,.6)}
 /* ---------- panel mengambang (audio) ---------- */
 .btn.icon{width:32px;height:32px;padding:0;flex:none}
 .panel{position:fixed;z-index:10;right:28px;bottom:136px;width:420px;max-height:calc(100vh - 152px);overflow-y:auto;
-  display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px;border-radius:22px;
+  display:flex;flex-direction:column;gap:10px;padding:14px 18px 16px;border-radius:22px;
   background:rgba(30,24,62,.86);backdrop-filter:blur(32px) saturate(1.6);-webkit-backdrop-filter:blur(32px) saturate(1.6);
   border:1px solid var(--glass-line);box-shadow:0 20px 60px rgba(0,0,0,.5),var(--glass-hi);animation:rise .3s var(--ease) both}
 .panel[hidden],body.fs .panel{display:none}
@@ -214,7 +214,7 @@ select{font:inherit;font-size:13px;color:var(--text);background:#2a2352;border:1
 select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #eqBands{display:grid;grid-template-columns:repeat(10,1fr);justify-items:center}
 .band{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
-.band input[type=range]{writing-mode:vertical-lr;direction:rtl;width:16px;height:110px;margin:0}
+.band input[type=range]{writing-mode:vertical-lr;direction:rtl;width:16px;height:92px;margin:0}
 .band input[type=range]::-webkit-slider-runnable-track{width:4px;height:100%;background:var(--line)}
 .band input[type=range]::-webkit-slider-thumb{margin:0 0 0 -4px;transform:none;background:var(--accent)}
 
@@ -288,7 +288,7 @@ body.mini #pp{width:34px;height:34px;margin:0}
 /* ---------- visualizer, karaoke, bar lirik ---------- */
 #viz{width:100%;height:44px;flex:none;opacity:.85}
 #viz[hidden],body.mini #viz{display:none}
-body.fs #viz{width:min(100%,62vh);height:56px}
+body.fs #viz{width:min(100%,62vh);height:28px}
 .now{min-height:0}
 .coverwrap{min-height:0}
 .now #cover{max-height:42vh;margin-inline:auto}

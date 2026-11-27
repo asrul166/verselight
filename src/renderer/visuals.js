@@ -1,5 +1,6 @@
 /* Warna aksen dari cover, visualizer spektrum, dan satu loop animasi untuk visualizer + karaoke */
-const uiCfg = Object.assign({ accent: true, viz: true, karaoke: true }, store.json('ui', {}));
+const UI_DEFAULTS = { accent: true, viz: true, karaoke: true };
+const uiCfg = Object.assign({}, UI_DEFAULTS, store.json('ui', {}));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- warna aksen ---------- */
@@ -92,11 +93,14 @@ function applyUiCfg() {
   viz.hidden = !uiCfg.viz;
   applyAccent(accentArt);
 }
+function setUiCfg(changes) {
+  const karaokeBefore = uiCfg.karaoke;
+  Object.assign(uiCfg, changes);
+  store.set('ui', JSON.stringify(uiCfg));
+  applyUiCfg();
+  if (uiCfg.karaoke !== karaokeBefore && synced.length) showLyrics(rawLyrics);
+}
 [['#optAccent', 'accent'], ['#optViz', 'viz'], ['#optKaraoke', 'karaoke']].forEach(([sel, key]) => {
-  $(sel).onchange = e => {
-    uiCfg[key] = e.target.checked; store.set('ui', JSON.stringify(uiCfg));
-    applyUiCfg();
-    if (key === 'karaoke' && synced.length) showLyrics(rawLyrics);
-  };
+  $(sel).onchange = e => setUiCfg({ [key]: e.target.checked });
 });
 applyUiCfg();

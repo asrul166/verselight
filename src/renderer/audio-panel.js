@@ -87,6 +87,14 @@ function sleepTick() {
 setInterval(() => { if (sleep.mode !== 'off') sleepTick(); }, 500);
 $('#sleep').onchange = e => setSleep(e.target.value);
 
+/* ---------- kembalikan ke default ---------- */
+$('#resetSettings').onclick = () => {
+  audioCfg.preset = 'Flat'; // susunan Custom buatan sendiri tidak dihapus, bisa dipilih lagi
+  applyEq(); setCrossfade(0); setRate(1); setSleep('off');
+  setUiCfg(UI_DEFAULTS);
+  setMsg('Pengaturan audio dan tampilan kembali ke default.');
+};
+
 /* ---------- buka/tutup panel ---------- */
 function toggleAudioPanel(show = $('#audioPanel').hidden) {
   $('#audioPanel').hidden = !show;

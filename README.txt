@@ -1,4 +1,4 @@
-Accul's Musics (pemutar musik offline dengan lirik, Electron, Windows)
+Verselight (pemutar musik offline dengan lirik, Electron, Windows)
 
 Butuh Node.js (https://nodejs.org, versi LTS).
 

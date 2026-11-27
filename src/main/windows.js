@@ -25,7 +25,7 @@ function show() {
 /* ---------- tray & taskbar mengikuti keadaan pemutar ---------- */
 function updateTray() {
   if (!tray) return;
-  const label = now.hasTrack ? [now.title, now.artist].filter(Boolean).join(' · ') : "Accul's Musics";
+  const label = now.hasTrack ? [now.title, now.artist].filter(Boolean).join(' · ') : "Verselight";
   tray.setToolTip(label.slice(0, 120));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: label.slice(0, 60).replace(/&/g, '&&'), enabled: false },

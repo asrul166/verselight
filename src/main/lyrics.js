@@ -18,7 +18,7 @@ async function fetchOne(file) {
     for (const q of queries) {
       const qs = new URLSearchParams(Object.fromEntries(Object.entries(q).filter(([, v]) => v)));
       const res = await fetch('https://lrclib.net/api/search?' + qs, {
-        headers: { 'User-Agent': 'LirikPlayer/1.0 (personal offline player)' },
+        headers: { 'User-Agent': 'Verselight/1.0 (personal offline player)' },
         signal: AbortSignal.timeout(15000)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
