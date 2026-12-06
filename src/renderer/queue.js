@@ -72,17 +72,19 @@ function upcoming() {
 function queueRow(path, { onPlay, onRemove, onNext }) {
   const t = state.byPath.get(path);
   const li = document.createElement('li'); li.tabIndex = 0;
+  const thumb = thumbBox(path); fillThumb(thumb); // panel antrean di luar #list, jadi dimuat langsung
+  li.append(thumb);
   const text = document.createElement('div'); text.className = 'grow clip';
   const b = document.createElement('b'); b.textContent = t.title;
   const s = document.createElement('small'); s.textContent = t.artist || 'Artis tidak diketahui';
   text.append(b, s); li.append(text);
   const button = (label, title, fn) => {
-    const el = document.createElement('button'); el.className = 'qbtn'; el.textContent = label; el.title = title; el.setAttribute('aria-label', title);
+    const el = iconButton('qbtn', label, title);
     el.onclick = e => { e.stopPropagation(); fn(); };
     li.append(el);
   };
-  if (onNext) button('＋', 'Tambah ke antrean', onNext);
-  if (onRemove) button('✕', 'Hapus dari antrean', onRemove);
+  if (onNext) button('queue', 'Tambah ke antrean', onNext);
+  if (onRemove) button('x', 'Hapus dari antrean', onRemove);
   if (onPlay) {
     li.onclick = onPlay;
     li.onkeydown = e => { if (e.key === 'Enter' && e.target === li) onPlay(); };

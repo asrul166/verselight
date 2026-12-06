@@ -18,9 +18,11 @@ Antrean     Panel antrean: seret untuk mengubah urutan (atau Alt+panah atas/bawa
             hapus satuan, kosongkan, simpan jadi playlist.
 Audio       Equalizer 10 band, crossfade, kecepatan putar, sleep timer.
 Lirik       Sinkron, editor, cari online (LRCLIB), geser timing, layar penuh.
+            Lirik tersinkron tertanam (SYLT MP3, LRC di tag FLAC/OGG) ikut terbaca.
 Tampilan    Warna aksen mengikuti cover, visualizer, karaoke.
 Windows     Mini player, ikon tray, tombol di thumbnail taskbar, media keys.
             "Tutup ke tray" diaktifkan lewat klik kanan ikon tray (bawaannya mati).
+            Selalu dibuka memenuhi layar; ukuran saat di-restore diingat.
 
 
 PINTASAN
@@ -35,11 +37,19 @@ PINTASAN
   F                layar penuh
   Esc              tutup panel / keluar layar penuh
 
+  Di daftar pustaka (bila difokus lewat Tab; setelah klik mouse, Atas/Bawah tetap volume):
+  Atas / Bawah     pindah baris (Kiri/Kanan juga di grid album), Home/End ke ujung
+  Enter            putar / buka
+  Shift+F10        menu lagu (favorit, antrean, playlist)
+  Alt+Atas/Bawah   ubah urutan di antrean atau playlist
+
 
 LIRIK
 
 File .lrc dengan nama sama dengan lagunya (contoh: "Maroon 5 - Sugar.lrc") di folder
-yang sama. Kalau tidak ada .lrc, dipakai lirik yang tertanam di file lagu.
+yang sama. Kalau tidak ada .lrc, dipakai lirik yang tertanam di file lagu
+(yang tersinkron didahulukan). .lrc berencoding UTF-8, UTF-16, atau Windows-1252
+dikenali otomatis.
 
 Karaoke per kata akurat bila .lrc punya waktu per kata:
   [00:12.00]<00:12.00>Halo <00:12.80>dunia <00:13.50>

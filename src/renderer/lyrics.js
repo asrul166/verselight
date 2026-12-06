@@ -100,8 +100,7 @@ function showLyrics(txt) {
 
 function markHas(path) {
   const t = state.byPath.get(path); if (t) t.hasLrc = true;
-  const b = rowOf(path)?.querySelector('b');
-  if (b && !b.textContent.startsWith('♪')) b.textContent = '♪ ' + b.textContent;
+  rowOf(path)?.querySelector('.tag')?.remove();
 }
 
 async function shiftLyrics(d) {
@@ -123,10 +122,10 @@ $('#later').onclick = () => shiftLyrics(0.5);
 $('#onlineBtn').onclick = async () => {
   const t = state.current; if (!t) return;
   const b = $('#onlineBtn');
-  b.disabled = true; b.textContent = 'Mencari…';
+  b.disabled = true; b.classList.add('busy'); b.setAttribute('aria-busy', 'true'); b.title = 'Mencari lirik…';
   let r;
   try { r = await api.fetchLrc(t.path); } catch { r = { status: 'error' }; }
-  b.disabled = false; b.textContent = 'Cari lirik online';
+  b.disabled = false; b.classList.remove('busy'); b.removeAttribute('aria-busy'); b.title = 'Cari lirik online';
   const found = r.status === 'ok' || r.status === 'plain';
   if (found) markHas(t.path);
   if (!isCurrent(t.path)) return;

@@ -1,9 +1,17 @@
 /* Menu klik kanan dan dialog isian nama */
-function closeMenu() { $('#menu').hidden = true; }
+let menuReturn = null; // elemen yang difokus sebelum menu dibuka; fokus kembali ke sana saat menu ditutup
+function closeMenu() {
+  const menu = $('#menu'); if (menu.hidden) return;
+  const hadFocus = menu.contains(document.activeElement);
+  menu.hidden = true;
+  if (hadFocus && menuReturn?.isConnected) menuReturn.focus({ preventScroll: true });
+  menuReturn = null;
+}
 
 /* items: [label, aksi] | '-' (garis) | { head: 'judul' } */
 function openMenu(x, y, items) {
   const menu = $('#menu');
+  if (menu.hidden) menuReturn = document.activeElement;
   menu.replaceChildren(...items.map(item => {
     if (item === '-') return document.createElement('hr');
     if (item.head) { const d = document.createElement('div'); d.className = 'menuhead'; d.textContent = item.head; return d; }
