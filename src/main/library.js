@@ -5,8 +5,9 @@ const { pathToFileURL } = require('url');
 const { app, dialog } = require('electron');
 const { metadata } = require('./metadata');
 const { lrcPathOf } = require('./paths');
+const { readLrc, embeddedLyrics } = require('./lrcfile');
 const { findCover } = require('./covers');
-const { readJson, writeJson, userFile } = require('./jsonfile');
+const { readJson, writeJson, updateJson, userFile } = require('./jsonfile');
 
 const EXT = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.opus', '.wav']);
 const CACHE_VERSION = 2; // naikkan kalau isi cache berubah bentuk
@@ -99,10 +100,9 @@ async function info(file) {
     const m = await parseFile(file);
     const pic = m.common.picture?.[0];
     if (pic) cover = `data:${pic.format};base64,${Buffer.from(pic.data).toString('base64')}`;
-    const l = m.common.lyrics?.[0];
-    embedded = typeof l === 'string' ? l : (l?.text || '');
+    embedded = embeddedLyrics(m.common.lyrics);
   } catch {}
-  try { lrc = await fs.readFile(lrcPathOf(file), 'utf8'); } catch {}
+  try { lrc = await readLrc(lrcPathOf(file)); } catch {}
   const custom = await findCover(file); // gambar di samping lagu menang atas cover bawaan
   if (custom) cover = custom;
   return { cover, embedded, lrc, customCover: !!custom };
@@ -130,7 +130,7 @@ function register(ipcMain) {
     const r = await dialog.showOpenDialog({ properties: ['openDirectory'] });
     if (r.canceled) return null;
     const folder = r.filePaths[0];
-    await writeJson(cfgPath(), { ...(await loadCfg()), folder });
+    await updateJson(cfgPath(), { folder });
     return (await refresh(folder, await readCache(folder)))?.data ?? null;
   });
 
