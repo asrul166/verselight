@@ -96,6 +96,7 @@
   <label class="opt check">Warna mengikuti cover<input type="checkbox" id="optAccent"></label>
   <label class="opt check">Visualizer<input type="checkbox" id="optViz"></label>
   <label class="opt check" title="Untuk lirik tanpa waktu per kata, warnanya diperkirakan dari panjang kata">Karaoke perkiraan<input type="checkbox" id="optKaraoke"></label>
+  <label class="opt check" title="Cover dicari di iTunes dari nama artis dan album, karena Discord hanya bisa menampilkan gambar dari internet. Matikan kalau tidak mau data itu dikirim ke Apple; ikon Verselight yang tampil.">Cover album di Discord<input type="checkbox" id="optDiscordCover"></label>
   <button class="btn" id="resetSettings" title="Equalizer Flat, crossfade mati, kecepatan 1×, sleep timer mati, semua opsi tampilan aktif">Kembalikan ke default</button>
 </section>
 
@@ -130,5 +131,6 @@
 <script src="src/renderer/playlists.js"></script>
 <script src="src/renderer/audio-panel.js"></script>
 <script src="src/renderer/ui.js"></script>
+<script src="src/renderer/history.js"></script>
 </body>
 </html>

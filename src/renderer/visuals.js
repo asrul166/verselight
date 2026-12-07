@@ -1,5 +1,5 @@
 /* Warna aksen dari cover, visualizer spektrum, dan satu loop animasi untuk visualizer + karaoke */
-const UI_DEFAULTS = { accent: true, viz: true, karaoke: true };
+const UI_DEFAULTS = { accent: true, viz: true, karaoke: true, discordCover: true };
 const uiCfg = Object.assign({}, UI_DEFAULTS, store.json('ui', {}));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -90,17 +90,19 @@ function applyUiCfg() {
   $('#optAccent').checked = uiCfg.accent;
   $('#optViz').checked = uiCfg.viz;
   $('#optKaraoke').checked = uiCfg.karaoke;
+  $('#optDiscordCover').checked = uiCfg.discordCover;
   viz.hidden = !uiCfg.viz;
   applyAccent(accentArt);
 }
 function setUiCfg(changes) {
-  const karaokeBefore = uiCfg.karaoke;
+  const karaokeBefore = uiCfg.karaoke, coverBefore = uiCfg.discordCover;
   Object.assign(uiCfg, changes);
   store.set('ui', JSON.stringify(uiCfg));
   applyUiCfg();
   if (uiCfg.karaoke !== karaokeBefore && synced.length) showLyrics(rawLyrics);
+  if (uiCfg.discordCover !== coverBefore) reportState(); // status Discord langsung ikut berubah
 }
-[['#optAccent', 'accent'], ['#optViz', 'viz'], ['#optKaraoke', 'karaoke']].forEach(([sel, key]) => {
+[['#optAccent', 'accent'], ['#optViz', 'viz'], ['#optKaraoke', 'karaoke'], ['#optDiscordCover', 'discordCover']].forEach(([sel, key]) => {
   $(sel).onchange = e => setUiCfg({ [key]: e.target.checked });
 });
 applyUiCfg();

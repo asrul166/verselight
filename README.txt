@@ -22,6 +22,8 @@ Lirik       Sinkron, editor, cari online (LRCLIB), geser timing, layar penuh.
 Tampilan    Warna aksen mengikuti cover, visualizer, karaoke.
 Windows     Mini player, ikon tray, tombol di thumbnail taskbar, media keys.
             "Tutup ke tray" diaktifkan lewat klik kanan ikon tray (bawaannya mati).
+Discord     Status "Listening to Verselight": judul, artis, progres, cover album
+            (dicari lewat iTunes; bisa dimatikan di panel Audio & tampilan).
             Selalu dibuka memenuhi layar; ukuran saat di-restore diingat.
 
 
@@ -61,6 +63,10 @@ DATA
 
 Disimpan di %APPDATA%\lirik-player (folder musik, cache pustaka, playlist, thumbnail).
 Favorit, antrean, dan pengaturan disimpan oleh aplikasi di folder yang sama.
+Riwayat dengar (bahan laporan mingguan/bulanan/tahunan) ada di subfolder history,
+satu file per bulan, dan tidak pernah dikirim ke mana pun.
+Cover status Discord yang sudah ditemukan disimpan di discord-covers.json; saat fitur
+itu aktif, nama artis dan album dikirim ke iTunes Search API untuk mencari cover.
 Cover custom disimpan sebagai gambar di samping lagu; file lagunya tidak diubah.
 
 

@@ -151,7 +151,11 @@ app.on('before-quit', () => { quitting = true; });
 
 function register(ipcMain) {
   ipcMain.handle('set-mini', (_, on) => setMini(!!on));
-  ipcMain.on('player-state', (_, state) => { now = state; updateTray(); updateThumbar(); });
+  ipcMain.on('player-state', (_, state) => {
+    const changed = ['playing', 'hasTrack', 'title', 'artist'].some(k => state[k] !== now[k]);
+    now = state;
+    if (changed) { updateTray(); updateThumbar(); } // seek saja tidak perlu membangun ulang menu tray
+  });
 }
 
 module.exports = { register, createWindow, show };

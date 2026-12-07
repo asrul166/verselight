@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   thumb: (p) => ipcRenderer.invoke('thumb', p),
   setMini: (on) => ipcRenderer.invoke('set-mini', on),
   sendState: (s) => ipcRenderer.send('player-state', s),
+  addHistory: (rec) => ipcRenderer.send('history-add', rec),
   onCommand: (cb) => ipcRenderer.on('command', (_, name) => cb(name)),
   info: (p) => ipcRenderer.invoke('info', p),
   saveLrc: (p, t) => ipcRenderer.invoke('save-lrc', p, t),

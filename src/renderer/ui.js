@@ -34,11 +34,15 @@ function maybeCrossfade() {
   if (left > fade || left < .5) return;
   advance(1, true, { fade: left });
 }
-/* keadaan untuk tray dan tombol taskbar */
+/* keadaan untuk tray, tombol taskbar, dan status Discord */
 function reportState() {
   const t = state.current;
-  api.sendState({ playing: !player.paused, hasTrack: !!t, title: t?.title || '', artist: t?.artist || '' });
+  api.sendState({ playing: !player.paused, hasTrack: !!t, title: t?.title || '', artist: t?.artist || '',
+    album: t?.album || '', discordCover: uiCfg.discordCover,
+    position: player.currentTime, duration: player.duration, rate: player.rate });
 }
+// posisi/durasi berubah: bilah progres di Discord ikut disesuaikan
+for (const ev of ['loadedmetadata', 'seeked', 'ratechange']) player.on(ev, reportState);
 player.on('play', () => { $('#pp').innerHTML = ICON_PAUSE; document.body.classList.add('playing'); reportState(); });
 player.on('pause', () => { $('#pp').innerHTML = ICON_PLAY; document.body.classList.remove('playing'); reportState(); });
 player.on('ended', () => {
